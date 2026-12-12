@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheDirectory=".phpunit.cache" failOnWarning="true" failOnRisky="true">
+    <testsuites>
+        <testsuite name="leela-ops">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <!-- A disposable MySQL 8.0.16+ database: every table in it is dropped and rebuilt by the tests. -->
+        <env name="LEELA_TEST_DB_HOST" value="127.0.0.1"/>
+        <env name="LEELA_TEST_DB_PORT" value="3306"/>
+        <env name="LEELA_TEST_DB_DATABASE" value="leela_ops_test"/>
+        <env name="LEELA_TEST_DB_USERNAME" value="leela"/>
+        <env name="LEELA_TEST_DB_PASSWORD" value="leela"/>
+    </php>
+</phpunit>
