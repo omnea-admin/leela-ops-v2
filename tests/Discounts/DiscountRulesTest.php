@@ -28,7 +28,7 @@ final class DiscountRulesTest extends DatabaseTestCase
 
     private function variant(string $product, string $title = 'Default'): array
     {
-        $p = (new ProductService(self::$db))->create(self::ACTOR, ['name' => $product])['record'];
+        $p = (new ProductService(self::$db))->create(self::ACTOR, ['name' => $product.' '.bin2hex(random_bytes(3))])['record'];
 
         return (new VariantService(self::$db))->create(self::ACTOR, ['product_id' => $p['id'], 'title' => $title])['record'];
     }
