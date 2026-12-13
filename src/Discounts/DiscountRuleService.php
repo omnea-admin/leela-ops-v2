@@ -339,10 +339,16 @@ final class DiscountRuleService extends RecordService
     /** @return array<int, string> trimmed, de-duplicated (case-sensitive), blanks dropped; a list or a comma / newline text */
     private function stringList(mixed $value, string $label, string $field): array
     {
-        if (Values::blank($value)) {
+        if (is_array($value)) {
+            $items = $value;
+        } elseif (Values::blank($value)) {
             return [];
+        } else {
+            if (! is_scalar($value)) {
+                throw new ValidationError("$label must be a list of text values.", $field, 'invalid_list');
+            }
+            $items = preg_split('/\s*[,\n]\s*/', trim((string) $value));
         }
-        $items = is_array($value) ? $value : preg_split('/\s*[,\n]\s*/', trim((string) $value));
         $out = [];
         foreach ($items as $item) {
             if (! is_scalar($item)) {
