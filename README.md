@@ -11,13 +11,14 @@ there are no staff tables here.
 
 | Phase | Content | State |
 |---|---|---|
-| 2a | Articles: raw and packaging items, packaging specs and jobs, cost evidence (estimates, inbound trips, receipts) | code and tests written, not yet run on MySQL |
-| 2b | Products: products, variants, pack formats (header) | code and tests written, not yet run on MySQL |
-| 2c | People: customers, customer types, service providers | code and tests written, not yet run on MySQL |
-| 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | code and tests written (branch `feature/suppliers-move`), awaiting a MySQL run |
-| 3a | Costing masters and price evidence: cost components, pack format lines, variant costings, component prices, channel terms, outbound freight rates | code and tests written (branch `feature/phase-3a-costing`), awaiting a MySQL run |
-| 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | code and tests written (branch `feature/phase-3b-costing-engine`), awaiting a MySQL run |
-| 3 (rest) | Finance and GST (receivables, payments, GST periods, costing, discount rules, donations) | not started |
+| 2a | Articles: raw and packaging items, packaging specs and jobs, cost evidence (estimates, inbound trips, receipts) | done, tests pass on MySQL |
+| 2b | Products: products, variants, pack formats (header) | done, tests pass on MySQL |
+| 2c | People: customers, customer types, service providers | done, tests pass on MySQL |
+| 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | done, tests pass on MySQL |
+| 3a | Costing masters and price evidence: cost components, pack format lines, variant costings, component prices, channel terms, outbound freight rates | done, tests pass on MySQL |
+| 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | done, tests pass on MySQL (75 tests) |
+| 3c | Discount rules: policy, targets, evaluator, application log (`Leela\Ops\Discounts`), see `docs/discount-rules.md` | code and tests written (branch `feature/discount-rules`), awaiting a MySQL run |
+| 3 (rest) | Finance and GST (receivables, payments, GST periods, donations) | not started |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
 
@@ -28,6 +29,7 @@ See `docs/phase-2-inventory-stock.md` for the table list, what changed from the 
 ```
 src/Articles/    ArticleService (raw and packaging articles)
 src/Packaging/   PackagingSpecService, PackagingJobService
+src/Discounts/   DiscountRuleService, DiscountService, DiscountEvaluator
 src/Costing/     CostEvidenceService, CostComponentService, VariantCostingService, TermsEvidenceService, CostingEngine, CostSheetService
 src/Catalog/     ProductService, VariantService, PackFormatService
 src/People/      CustomerService, ServiceProviderService
