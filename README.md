@@ -16,7 +16,7 @@ there are no staff tables here.
 | 2c | People: customers, customer types, service providers | code and tests written, not yet run on MySQL |
 | 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | code and tests written (branch `feature/suppliers-move`), awaiting a MySQL run |
 | 3a | Costing masters and price evidence: cost components, pack format lines, variant costings, component prices, channel terms, outbound freight rates | code and tests written (branch `feature/phase-3a-costing`), awaiting a MySQL run |
-| 3b | Costing engine and term resolution (the margin and landed-cost calculation, effective-dated lookups) | not started |
+| 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | code and tests written (branch `feature/phase-3b-costing-engine`), awaiting a MySQL run |
 | 3 (rest) | Finance and GST (receivables, payments, GST periods, costing, discount rules, donations) | not started |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
@@ -28,7 +28,7 @@ See `docs/phase-2-inventory-stock.md` for the table list, what changed from the 
 ```
 src/Articles/    ArticleService (raw and packaging articles)
 src/Packaging/   PackagingSpecService, PackagingJobService
-src/Costing/     CostEvidenceService (append-only estimates, inbound trips, receipts)
+src/Costing/     CostEvidenceService, CostComponentService, VariantCostingService, TermsEvidenceService, CostingEngine, CostSheetService
 src/Catalog/     ProductService, VariantService, PackFormatService
 src/People/      CustomerService, ServiceProviderService
 src/Support/     DecodesJsonColumns (the shared record service, values and audit come from omnea/leela-modules)
