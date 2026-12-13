@@ -1,0 +1,26 @@
+{
+    "name": "omnea/leela-ops",
+    "description": "Leela Ops (admin and back office) on Laravel + MySQL: owns the migrations of the shared Leela database.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "illuminate/database": "^11.0",
+        "illuminate/support": "^11.0",
+        "omnea/leela-modules": "dev-main"
+    },
+    "require-dev": {
+        "laravel/framework": "^11.0",
+        "phpunit/phpunit": "^10.5"
+    },
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/omnea-admin/leela-modules-v2" }
+    ],
+    "autoload": { "psr-4": { "Leela\\Ops\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Leela\\Ops\\Tests\\": "tests/" } },
+    "extra": { "laravel": { "providers": ["Leela\\Ops\\OpsServiceProvider"] } },
+    "scripts": { "test": "phpunit" },
+    "config": { "sort-packages": true },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
