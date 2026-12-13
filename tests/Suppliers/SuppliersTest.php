@@ -27,7 +27,7 @@ final class SuppliersTest extends DatabaseTestCase
 
     private const V12 = '00000000-0000-4000-8000-000000000012';
 
-    private SupplierService $leela_suppliers;
+    private SupplierService $suppliers;
 
     private SupplierQuoteService $quotes;
 
@@ -62,7 +62,7 @@ final class SuppliersTest extends DatabaseTestCase
     protected function setUp(): void
     {
         self::seedCatalog();
-        $this->leela_suppliers = new SupplierService(self::$db);
+        $this->suppliers = new SupplierService(self::$db);
         $this->quotes = new SupplierQuoteService(self::$db);
     }
 
@@ -73,7 +73,7 @@ final class SuppliersTest extends DatabaseTestCase
 
     private function supplier(array $values = []): array
     {
-        return $this->leela_suppliers->create(self::ACTOR, $values + ['name' => 'S'])['record'];
+        return $this->suppliers->create(self::ACTOR, $values + ['name' => 'S'])['record'];
     }
 
     private function quote(string $supplierId, array $values = []): array
@@ -135,46 +135,46 @@ final class SuppliersTest extends DatabaseTestCase
         $this->assertThrows(ValidationError::class, '/Supplier Name is required/', fn () => $this->supplier(['name' => '']));
         $this->assertThrows(ValidationError::class, '/at most 12 characters/', fn () => $this->supplier(['name' => 'Long pin', 'pincode' => str_repeat('1', 13)]));
 
-        $updated = $this->leela_suppliers->update(self::ACTOR, $a['id'], $a['version'], ['city' => 'Kochi', 'email' => '']);
+        $updated = $this->suppliers->update(self::ACTOR, $a['id'], $a['version'], ['city' => 'Kochi', 'email' => '']);
         $this->assertSame('Kochi', $updated['city']);
         $this->assertNull($updated['email']);
         $this->assertSame($a['version'] + 1, $updated['version']);
-        $this->assertThrows(ConcurrentEditError::class, '/changed by someone else/', fn () => $this->leela_suppliers->update(self::ACTOR, $a['id'], $a['version'], ['city' => 'X']));
+        $this->assertThrows(ConcurrentEditError::class, '/changed by someone else/', fn () => $this->suppliers->update(self::ACTOR, $a['id'], $a['version'], ['city' => 'X']));
 
         $this->quote($a['id'], ['product_id' => self::product(50), 'variant_id' => '']);
-        $this->assertThrows(ConflictError::class, '/deactivate the supplier instead/', fn () => $this->leela_suppliers->delete(self::ACTOR, $a['id'], $updated['version']));
-        $off = $this->leela_suppliers->deactivate(self::ACTOR, $a['id'], $updated['version']);
+        $this->assertThrows(ConflictError::class, '/deactivate the supplier instead/', fn () => $this->suppliers->delete(self::ACTOR, $a['id'], $updated['version']));
+        $off = $this->suppliers->deactivate(self::ACTOR, $a['id'], $updated['version']);
         $this->assertSame('inactive', $off['status']);
 
         $b = $this->supplier(['name' => 'Beta']);
-        $gone = $this->leela_suppliers->delete(self::ACTOR, $b['id'], $b['version']);
+        $gone = $this->suppliers->delete(self::ACTOR, $b['id'], $b['version']);
         $this->assertNotNull($gone['deleted_at']);
-        $this->assertNull($this->leela_suppliers->find($b['id']));
+        $this->assertNull($this->suppliers->find($b['id']));
         $this->supplier(['name' => 'Beta']); // the name is free again after a soft delete
 
         $actions = self::$db->table('audit_log')->where('entity_table', 'leela_suppliers')->where('entity_id', $a['id'])->orderBy('id')->pluck('action')->all();
         $this->assertSame(['create', 'update', 'status_change'], $actions);
-        $this->assertSame(['Acme Oils'], array_column($this->leela_suppliers->list(q: 'kochi')['rows'], 'name'));
-        $this->assertSame(['Acme Oils'], array_column($this->leela_suppliers->list(q: 'inact')['rows'], 'name'));
+        $this->assertSame(['Acme Oils'], array_column($this->suppliers->list(q: 'kochi')['rows'], 'name'));
+        $this->assertSame(['Acme Oils'], array_column($this->suppliers->list(q: 'inact')['rows'], 'name'));
         $this->assertArrayNotHasKey('name_key', $off);
     }
 
     public function test_create_is_idempotent_on_client_request_id_and_lists_page_by_cursor(): void
     {
-        $first = $this->leela_suppliers->create(self::ACTOR, ['name' => 'Replay Co'], 'form-12345678');
-        $again = $this->leela_suppliers->create(self::ACTOR, ['name' => 'Replay Co'], 'form-12345678');
+        $first = $this->suppliers->create(self::ACTOR, ['name' => 'Replay Co'], 'form-12345678');
+        $again = $this->suppliers->create(self::ACTOR, ['name' => 'Replay Co'], 'form-12345678');
         $this->assertTrue($first['created']);
         $this->assertFalse($again['created']);
         $this->assertSame($first['record']['id'], $again['record']['id']);
-        $this->assertThrows(ValidationError::class, '/clientRequestId/', fn () => $this->leela_suppliers->create(self::ACTOR, ['name' => 'X'], 'short'));
+        $this->assertThrows(ValidationError::class, '/clientRequestId/', fn () => $this->suppliers->create(self::ACTOR, ['name' => 'X'], 'short'));
 
         foreach (['Page A', 'Page B', 'Page C'] as $name) {
             $this->supplier(['name' => $name, 'city' => 'Pagetown']);
         }
-        $one = $this->leela_suppliers->list(q: 'pagetown', take: 2);
+        $one = $this->suppliers->list(q: 'pagetown', take: 2);
         $this->assertCount(2, $one['rows']);
         $this->assertTrue($one['hasNextPage']);
-        $two = $this->leela_suppliers->list(q: 'pagetown', take: 2, cursor: $one['nextCursor']);
+        $two = $this->suppliers->list(q: 'pagetown', take: 2, cursor: $one['nextCursor']);
         $this->assertCount(1, $two['rows']);
         $this->assertFalse($two['hasNextPage']);
         $names = array_merge(array_column($one['rows'], 'name'), array_column($two['rows'], 'name'));
