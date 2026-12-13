@@ -14,7 +14,7 @@ there are no staff tables here.
 | 2a | Articles: raw and packaging items, packaging specs and jobs, cost evidence (estimates, inbound trips, receipts) | code and tests written, not yet run on MySQL |
 | 2b | Products: products, variants, pack formats (header) | code and tests written, not yet run on MySQL |
 | 2c | People: customers, customer types, service providers | code and tests written, not yet run on MySQL |
-| 2c (rest) | Suppliers and supplier quotes: move from `omnea/leela-modules` in their own reviewed change | not started |
+| 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | code and tests written (branch `feature/suppliers-move`), awaiting a MySQL run |
 | 3 | Finance and GST (receivables, payments, GST periods, costing, discount rules, donations) | not started |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
