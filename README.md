@@ -15,7 +15,9 @@ there are no staff tables here.
 | 2b | Products: products, variants, pack formats (header) | code and tests written, not yet run on MySQL |
 | 2c | People: customers, customer types, service providers | code and tests written, not yet run on MySQL |
 | 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | code and tests written (branch `feature/suppliers-move`), awaiting a MySQL run |
-| 3 | Finance and GST (receivables, payments, GST periods, costing, discount rules, donations) | not started |
+| 3a | Costing masters and price evidence: cost components, pack format lines, variant costings, component prices, channel terms, outbound freight rates | code and tests written (branch `feature/phase-3a-costing`), awaiting a MySQL run |
+| 3b | Costing engine and term resolution (the margin and landed-cost calculation, effective-dated lookups) | not started |
+| 3 (rest) | Finance and GST (receivables, payments, GST periods, costing, discount rules, donations) | not started |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
 

@@ -2,6 +2,8 @@
 
 namespace Leela\Ops\Catalog;
 
+use Illuminate\Support\Str;
+use Leela\Support\Audit;
 use Leela\Support\ConflictError;
 use Leela\Support\RecordService;
 use Leela\Support\ValidationError;
@@ -10,7 +12,7 @@ use Leela\Support\Values;
 /**
  * Pack formats: how a variant is filled and packed (capacity, units per carton, packing loss).
  * Ported from the pack_formats table of the old costing masters. A name is unique among live formats; a format
- * used by a live variant cannot be deleted (deactivate it instead). Its component lines arrive with costing.
+ * used by a live variant cannot be deleted (deactivate it instead). Its component lines are the cost components it is made of.
  */
 final class PackFormatService extends RecordService
 {
@@ -40,6 +42,68 @@ final class PackFormatService extends RecordService
     public function deactivate(string $actor, string $id, mixed $version, ?string $requestId = null): array
     {
         return $this->update($actor, $id, $version, ['active' => false], $requestId);
+    }
+
+    /** The component lines of a format, in display order. */
+    public function lines(string $formatId): array
+    {
+        return $this->db->table('leela_pack_format_lines')->where('pack_format_id', $formatId)
+            ->orderBy('position')->orderBy('id')->get()->map(fn ($r) => (array) $r)->all();
+    }
+
+    /**
+     * Replace all component lines of a format in one step. Bumps the format's version.
+     *
+     * @param  array<int, array{component_id: string, qty?: mixed, position?: mixed}>  $lines
+     */
+    public function setLines(string $actor, string $formatId, mixed $version, array $lines, ?string $requestId = null): array
+    {
+        $expected = $this->validVersion($version);
+        $rows = [];
+        $seen = [];
+        foreach (array_values($lines) as $index => $line) {
+            $component = $line['component_id'] ?? null;
+            if (! Values::isUuid($component)) {
+                throw new ValidationError('Every line needs a cost component.', 'component_id', 'missing_required_field');
+            }
+            $component = strtolower($component);
+            if (isset($seen[$component])) {
+                throw new ConflictError('A component can appear only once in a pack format.', 'component_id', 'duplicate');
+            }
+            $seen[$component] = true;
+            $qty = Values::decimal($line['qty'] ?? '1', 4, 12);
+            if (! $qty['ok'] || $qty['value'] === null || (float) $qty['value'] <= 0) {
+                throw new ValidationError('Line quantity must be a number above 0.', 'qty', 'invalid_number');
+            }
+            $position = Values::integer($line['position'] ?? $index);
+            if (! $position['ok'] || $position['value'] === null) {
+                throw new ValidationError('Line position must be a whole number (0 or more).', 'position', 'invalid_number');
+            }
+            $rows[] = ['component_id' => $component, 'qty' => $qty['value'], 'position' => $position['value']];
+        }
+        try {
+            return $this->db->transaction(function () use ($actor, $formatId, $expected, $rows, $requestId) {
+                $this->lockLive($formatId);
+                $live = $this->db->table('leela_cost_components')->whereIn('id', array_column($rows, 'component_id'))->whereNull('deleted_at')->pluck('id')->all();
+                foreach ($rows as $row) {
+                    if (! in_array($row['component_id'], $live, true)) {
+                        throw new ValidationError('A line refers to a cost component that does not exist.', 'component_id', 'unknown_component');
+                    }
+                }
+                $before = $this->lines($formatId);
+                $this->db->table('leela_pack_format_lines')->where('pack_format_id', $formatId)->delete();
+                foreach ($rows as $row) {
+                    $this->db->table('leela_pack_format_lines')->insert(array_merge($row, ['id' => (string) Str::uuid(), 'pack_format_id' => $formatId]));
+                }
+                $this->casUpdate($formatId, $expected, [], $actor);
+                $after = $this->lines($formatId);
+                Audit::write($this->db, $actor, $this->table, $formatId, 'set_lines', ['lines' => $before], ['lines' => $after], null, $requestId);
+
+                return $this->find($formatId) + ['lines' => $after];
+            });
+        } catch (\Throwable $error) {
+            throw $this->mapError($error);
+        }
     }
 
     protected function parse(array $values, bool $partial): array
@@ -115,6 +179,10 @@ final class PackFormatService extends RecordService
         $used = $this->db->table('leela_product_variants')->where('pack_format_id', $row['id'])->whereNull('deleted_at')->count();
         if ($used) {
             throw new ConflictError("This pack format is used by $used variant(s); deactivate it instead.");
+        }
+        $costings = $this->db->table('leela_variant_costings')->where('pack_format_id', $row['id'])->whereNull('deleted_at')->count();
+        if ($costings) {
+            throw new ConflictError("This pack format is used by $costings variant costing(s); deactivate it instead.");
         }
     }
 }

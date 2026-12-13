@@ -210,6 +210,14 @@ final class ArticleService extends RecordService
         if ($uses) {
             throw new ConflictError("This article is used in $uses packaging spec(s); remove it from them first, or deactivate it.");
         }
+        $costings = $this->db->table('leela_variant_costings')->where('article_id', $row['id'])->whereNull('deleted_at')->count();
+        if ($costings) {
+            throw new ConflictError("This article is the raw item of $costings variant costing(s); change those first, or deactivate it.");
+        }
+        $components = $this->db->table('leela_cost_components')->where('article_id', $row['id'])->whereNull('deleted_at')->count();
+        if ($components) {
+            throw new ConflictError("This article is linked to $components cost component(s); unlink them first, or deactivate it.");
+        }
     }
 
     protected function insertRow(string $actor, array $data, ?string $clientRequestId, ?string $requestId, ?string $id = null): array
