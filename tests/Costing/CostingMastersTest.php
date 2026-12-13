@@ -73,7 +73,7 @@ final class CostingMastersTest extends DatabaseTestCase
         $this->assertThrows(ValidationError::class, '/Kind must be one of/', fn () => $this->component('X', 'bottle'));
         $this->assertThrows(ValidationError::class, '/given together/', fn () => $this->component('Half capacity', 'container', ['capacity_value' => '5']));
         $this->assertThrows(ValidationError::class, '/selected supplier does not exist/', fn () => $this->component('No supplier', 'other', ['supplier_id' => '11111111-1111-4111-8111-111111111111']));
-        $this->assertStringContainsString('leela_cost_components_capacity_pair_ck', $this->failure(fn () => self::$db->statement("UPDATE leela_cost_components SET capacity_value = 5 WHERE id = '{$jar['id']}'")));
+        $this->assertStringContainsString('leela_cost_components_capacity_pair_ck', $this->failure(fn () => self::$db->statement("UPDATE leela_cost_components SET capacity_unit = NULL WHERE id = '{$jar['id']}'")));
     }
 
     public function test_a_component_may_buy_a_packaging_article_only(): void
