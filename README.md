@@ -17,8 +17,8 @@ there are no staff tables here.
 | 2c (rest) | Suppliers and supplier quotes, moved from `omnea/leela-modules` with the `leela_` prefix; supplier foreign keys added | done, tests pass on MySQL |
 | 3a | Costing masters and price evidence: cost components, pack format lines, variant costings, component prices, channel terms, outbound freight rates | done, tests pass on MySQL |
 | 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | done, tests pass on MySQL (75 tests) |
-| 3c | Discount rules: policy, targets, evaluator, application log (`Leela\Ops\Discounts`), see `docs/discount-rules.md` | code and tests written (branch `feature/discount-rules`), awaiting a MySQL run |
-| 3d | Sign-in with Omnea tokens (OAuth + PKCE), permission `leela.costs.view`, cost sheet endpoint (`Leela\Ops\Auth`), see `docs/omnea-sso-auth.md` | code and tests written (branch `feature/omnea-sso-auth`), awaiting a run |
+| 3c | Discount rules: policy, targets, evaluator, application log (`Leela\Ops\Discounts`), see `docs/discount-rules.md` | done, tests pass on MySQL (89 tests) |
+| 3d | Sign-in with Omnea tokens (OAuth + PKCE), permission `leela.costs.view`, cost sheet endpoint (`Leela\Ops\Auth`), see `docs/omnea-sso-auth.md` | code and tests written, client tests pass (83 tests); Laravel adapter not yet run in an app |
 | 3 (rest) | Finance and GST (receivables, payments, GST periods, donations) | not started |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
