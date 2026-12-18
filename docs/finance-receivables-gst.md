@@ -49,4 +49,4 @@ Port of the Node `receivables.server.js` (Step 6) and `gst/compute.js`, `gst/bus
 ## Not in this change
 - Donations: there is nothing to port; the Node app has no donations table or code.
 
-Tests: `tests/Receivables`, `tests/Gst`. Passed on MySQL 8.0.46 (111 tests in the whole suite).
+Tests: `tests/Receivables`, `tests/Gst`. Passed on MySQL 8.0.46 (119 tests in the whole suite, after merging the Omnea SSO work).
