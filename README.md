@@ -19,7 +19,8 @@ there are no staff tables here.
 | 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | done, tests pass on MySQL (75 tests) |
 | 3c | Discount rules: policy, targets, evaluator, application log (`Leela\Ops\Discounts`), see `docs/discount-rules.md` | done, tests pass on MySQL (89 tests) |
 | 3d | Sign-in with Omnea tokens (OAuth + PKCE), permission `leela.costs.view`, cost sheet endpoint (`Leela\Ops\Auth`), see `docs/omnea-sso-auth.md` | code and tests written, client tests pass (83 tests); Laravel adapter not yet run in an app |
-| 3 (rest) | Finance and GST (receivables, payments, GST periods, donations) | not started |
+| 3e | Finance and GST: receivables, inward payments, GST periods (`Leela\Ops\Receivables`, `Leela\Ops\Gst`), see `docs/finance-receivables-gst.md` | done, tests pass on MySQL 8.0 (119 tests in the suite) |
+| 3 (rest) | Donations | not started (nothing to port from the Node app; needs a design) |
 | 4 | Orders and fulfilment | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
 
@@ -32,6 +33,8 @@ src/Articles/    ArticleService (raw and packaging articles)
 src/Packaging/   PackagingSpecService, PackagingJobService
 src/Auth/        OmneaSsoClient, OpsAuthenticator, ops.auth middleware, sign-in routes
 src/Discounts/   DiscountRuleService, DiscountService, DiscountEvaluator
+src/Receivables/ ReceivableService (order receivables, inward payments)
+src/Gst/         GstCalculator, GstOrderSource, GstPeriodService
 src/Costing/     CostEvidenceService, CostComponentService, VariantCostingService, TermsEvidenceService, CostingEngine, CostSheetService
 src/Catalog/     ProductService, VariantService, PackFormatService
 src/People/      CustomerService, ServiceProviderService

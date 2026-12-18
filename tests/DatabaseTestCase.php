@@ -43,8 +43,9 @@ abstract class DatabaseTestCase extends TestCase
         self::$db = $capsule->getConnection();
 
         self::$db->statement('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (self::$db->select('SHOW TABLES') as $row) {
-            self::$db->statement('DROP TABLE `'.array_values((array) $row)[0].'`');
+        foreach (self::$db->select('SHOW FULL TABLES') as $row) {
+            [$name, $type] = array_values((array) $row);
+            self::$db->statement(($type === 'VIEW' ? 'DROP VIEW `' : 'DROP TABLE `').$name.'`');
         }
         self::$db->statement('SET FOREIGN_KEY_CHECKS = 1');
         $files = glob(__DIR__.'/../database/migrations/*.php');
