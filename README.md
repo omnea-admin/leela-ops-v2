@@ -19,7 +19,8 @@ there are no staff tables here.
 | 3b | Costing engine, term and freight lookups, cost sheet (`CostingEngine`, `CostSheetService`) | done, tests pass on MySQL (75 tests) |
 | 3c | Discount rules: policy, targets, evaluator, application log (`Leela\Ops\Discounts`), see `docs/discount-rules.md` | code and tests written (branch `feature/discount-rules`), awaiting a MySQL run |
 | 3 (rest) | Finance and GST (receivables, payments, GST periods, donations) | not started |
-| 4 | Orders and fulfilment | not started |
+| 4a | Shopify mirror: orders, order lines, draft orders, webhook inbox, outbox (`Leela\Ops\Shopify`), see `docs/phase-4a-shopify-mirror.md` | code and tests written (branch `feature/phase-4a-shopify-mirror`), awaiting a MySQL run |
+| 4 (rest) | 4b stock ledger, 4c draft orders with discounts and reservations, 4d deliveries, 4e invoices | not started |
 | 5 | Seed reference data, Shopify import, shadow run, go live | not started |
 
 See `docs/phase-2-inventory-stock.md` for the table list, what changed from the Node version and what was not ported.
@@ -33,6 +34,7 @@ src/Discounts/   DiscountRuleService, DiscountService, DiscountEvaluator
 src/Costing/     CostEvidenceService, CostComponentService, VariantCostingService, TermsEvidenceService, CostingEngine, CostSheetService
 src/Catalog/     ProductService, VariantService, PackFormatService
 src/People/      CustomerService, ServiceProviderService
+src/Shopify/     ShopifyMirror, WebhookInbox, ShopifyOutbox, AdminApiClient, AdminApiFetcher
 src/Support/     DecodesJsonColumns (the shared record service, values and audit come from omnea/leela-modules)
 database/migrations/
 tests/           PHPUnit, run against a real MySQL database
