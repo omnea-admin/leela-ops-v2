@@ -22,6 +22,13 @@ return [
         'landing' => env('OPS_LANDING', '/costs'),
     ],
 
+    // The public blessings endpoints behind leelashop.in/bless (see docs/blessings.md). Off until a host is ready for them.
+    'blessings' => [
+        'enabled' => (bool) env('LEELA_BLESSINGS', false),
+        'prefix' => 'api/blessings',
+        'middleware' => ['api'],
+    ],
+
     // Costing settings until the settings table is ported (see docs/phase-3b-costing-engine.md).
     'costing' => [],
 ];
