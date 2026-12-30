@@ -3,6 +3,7 @@
 namespace Leela\Ops;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -10,6 +11,10 @@ use Leela\Ops\Auth\Http\RequireOpsAccess;
 use Leela\Ops\Auth\IlluminateTransport;
 use Leela\Ops\Auth\OmneaSsoClient;
 use Leela\Ops\Auth\OpsAuthenticator;
+use Leela\Ops\Blessings\BlessingBatchService;
+use Leela\Ops\Blessings\BlessingService;
+use Leela\Ops\Blessings\Console\BlessingsCommand;
+use Leela\Ops\Blessings\OmneaIdentity;
 use Leela\Ops\Costing\CostSheetService;
 
 /** Registers the Leela Ops migrations (this package owns every migration of the shared Leela database) and the Omnea sign-in. */
@@ -29,6 +34,9 @@ class OpsServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(CostSheetService::class, fn ($app) => new CostSheetService($app['db']->connection(), $app['config']->get('leela-ops.costing', [])));
+        $this->app->bind(BlessingService::class, fn ($app) => new BlessingService($app['db']->connection()));
+        $this->app->bind(BlessingBatchService::class, fn ($app) => new BlessingBatchService($app['db']->connection()));
+        $this->app->bind(OmneaIdentity::class, fn ($app) => new OmneaIdentity($app->make(Http::class), $app['config']->get('leela-ops.sso.issuer')));
     }
 
     public function boot(): void
@@ -40,6 +48,14 @@ class OpsServiceProvider extends ServiceProvider
             Route::prefix($this->app['config']->get('leela-ops.routes.prefix', 'ops'))
                 ->middleware($this->app['config']->get('leela-ops.routes.middleware', ['web']))
                 ->group(__DIR__.'/../routes/ops.php');
+        }
+        if ($this->app['config']->get('leela-ops.blessings.enabled', false)) {
+            Route::prefix($this->app['config']->get('leela-ops.blessings.prefix', 'api/blessings'))
+                ->middleware($this->app['config']->get('leela-ops.blessings.middleware', ['api']))
+                ->group(__DIR__.'/../routes/blessings.php');
+        }
+        if ($this->app->runningInConsole()) {
+            $this->commands([BlessingsCommand::class]);
         }
     }
 }
